@@ -165,7 +165,7 @@ class DspEngine(private val sampleRate: Int) {
                     val sumR = (mid * sin(midAngle) + side * sin(sideAngle)) * PRE_GAIN_MINUS_3DB
 
                     // +3.5 dB deep sub-bass @ 68 Hz, -1.5 dB de-harsh @ 3.5 kHz
-                    val eq = layeredPresence.process(layeredBass.process(sumL, sumR))
+                    val eq = layeredBass.process(sumL, sumR).let { layeredPresence.process(it.first, it.second) }
                     // 6.5% wet short-tail damped reverb (20 ms pre-delay, LPF 5.5 kHz)
                     val wet = layeredReverb.process(0.5f * (eq.first + eq.second))
                     outL = eq.first * 0.935f + wet.first * 0.065f
@@ -201,7 +201,7 @@ class DspEngine(private val sampleRate: Int) {
                     val wet = hallReverb.process(0.5f * (sL + sR))
                     val mL = sL * 0.70f + wet.first * 0.30f
                     val mR = sR * 0.70f + wet.second * 0.30f
-                    val eq = hallPresence.process(hallBass.process(mL, mR))
+                    val eq = hallBass.process(mL, mR).let { hallPresence.process(it.first, it.second) }
                     outL = eq.first
                     outR = eq.second
                 }
@@ -215,7 +215,7 @@ class DspEngine(private val sampleRate: Int) {
                     val wet = theaterReverb.process(0.5f * (wL + wR))
                     val mL = wL * 0.78f + wet.first * 0.22f
                     val mR = wR * 0.78f + wet.second * 0.22f
-                    val eq = theaterVocal.process(theaterBass.process(mL, mR))
+                    val eq = theaterBass.process(mL, mR).let { theaterVocal.process(it.first, it.second) }
                     outL = eq.first
                     outR = eq.second
                 }
@@ -229,7 +229,7 @@ class DspEngine(private val sampleRate: Int) {
                     val wet = remasterReverb.process(0.5f * (wL + wR))
                     val mL = wL * 0.88f + wet.first * 0.12f
                     val mR = wR * 0.88f + wet.second * 0.12f
-                    val eq = remasterAir.process(remasterPresence.process(remasterBass.process(mL, mR)))
+                    val eq = remasterBass.process(mL, mR).let { remasterPresence.process(it.first, it.second) }.let { remasterAir.process(it.first, it.second) }
                     outL = eq.first
                     outR = eq.second
                 }
