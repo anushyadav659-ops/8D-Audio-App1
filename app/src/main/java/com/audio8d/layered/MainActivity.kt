@@ -32,6 +32,7 @@ class MainActivity : Activity() {
 
     private val modeCards = mutableMapOf<AudioMode, Pair<LinearLayout, Pair<View, TextView>>>()
     private var pendingMode: AudioMode? = null
+    private lateinit var statusText: TextView
 
     private val stateReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context?, intent: Intent?) {
@@ -70,6 +71,8 @@ class MainActivity : Activity() {
             setBackgroundColor(BG_COLOR)
             setPadding(dp(22), dp(22), dp(22), dp(22))
         }
+        statusText = TextView(this).apply { textSize = 15f; setTextColor(TEXT_IDLE); gravity = Gravity.CENTER }
+        root.addView(statusText, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { bottomMargin = dp(12) })
 
         // Row 1: Full-width flagship 7000D LAYERED button
         val flagship = makeModeButton(AudioMode.LAYERED_7000D, horizontal = true)
@@ -86,7 +89,8 @@ class MainActivity : Activity() {
         // Row 3: OLD SONG REMASTER | OFF
         root.addView(makeRow(AudioMode.OLD_SONG_REMASTER, AudioMode.OFF, bottomMarginDp = 0))
 
-        return root
+        root.addView(TextView(this).apply { text = "Choose a mode and allow capture when asked. You can leave the app in the background. Tap OFF to stop. Some apps may block audio capture."; textSize = 14f; setTextColor(TEXT_IDLE); gravity = Gravity.CENTER }, LinearLayout.LayoutParams(LinearLayout.LayoutParams.MATCH_PARENT, LinearLayout.LayoutParams.WRAP_CONTENT).apply { topMargin = dp(18) })
+        return android.widget.ScrollView(this).apply { isFillViewport = true; addView(root) }
     }
 
     private fun makeRow(left: AudioMode, right: AudioMode, bottomMarginDp: Int): LinearLayout {
@@ -139,6 +143,7 @@ class MainActivity : Activity() {
     }
 
     private fun renderActiveMode(active: AudioMode) {
+        statusText.text = if (active == AudioMode.OFF) "Status: OFF" else "Active: ${active.label}"
         for ((mode, views) in modeCards) {
             val (container, inner) = views
             val (dot, label) = inner
